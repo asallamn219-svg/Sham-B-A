@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بستان الحياة | النسخة النهائية الكاملة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* جميع الأنماط كما في الكود السابق دون تغيير */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-light: #fef7e8; --text-light: #1e2a2e; --card-bg-light: #fff7e8;
+            --border-light: #2b7a4b; --hero-bg-light: linear-gradient(135deg, #2d6a4f, #1b4d3e); --shadow-light: rgba(0,0,0,0.1);
+            --dropdown-bg-light: white; --button-bg: #2c6e4f; --button-text: white; --accent-gold: #d4a017;
+            --share-bg: #17a2b8; --delete-bg: #dc3545; --archive-bg: #6c757d;
+        }
+        body.dark {
+            --bg-light: #1a2327; --text-light: #e0e0e0; --card-bg-light: #263238;
+            --border-light: #4caf7a; --hero-bg-light: linear-gradient(135deg, #1e3a2f, #0f261c); --shadow-light: rgba(255,255,255,0.05);
+            --dropdown-bg-light: #2a363b; --button-bg: #3e8e61; --button-text: #f5f5f5;
+        }
+        body {
+            font-family: 'Tajawal', 'Amiri', sans-serif;
+            background-color: var(--bg-light); color: var(--text-light);
+            line-height: 1.7; padding-bottom: 2rem; transition: background 0.3s, color 0.3s;
+        }
+        .theme-toggle {
+            position: fixed; top: 20px; left: 20px; z-index: 500; background: rgba(0,0,0,0.3); border: none; color: white;
+            border-radius: 40px; padding: 6px 12px; cursor: pointer; backdrop-filter: blur(4px); font-size: 0.9rem;
+            display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .hero {
+            background: var(--hero-bg-light); color: white; text-align: center; padding: 2rem 1rem;
+            box-shadow: 0 8px 20px var(--shadow-light);
+        }
+        .hero h1 {
+            font-family: 'Amiri', serif; font-size: 4rem; font-weight: 700; margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .hero .sub-quote {
+            font-family: 'Tajawal', sans-serif; font-size: 1.3rem; opacity: 0.95; margin-bottom: 0.25rem;
+        }
+        .hero .sub-quote-small {
+            font-family: 'Tajawal', sans-serif; font-size: 1.1rem; opacity: 0.9;
+        }
+
+        /* نافذة ملء الشاشة */
+        .fullscreen-viewer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 10000; display: flex;
+            align-items: center; justify-content: center;
+        }
+        .fullscreen-content {
+            background: var(--card-bg-light); color: var(--text-light);
+            width: 100%; height: 100%; border-radius: 0; box-shadow: none;
+            padding: 2rem 2.5rem; overflow-y: auto; direction: rtl; position: relative;
+            display: flex; flex-direction: column;
+        }
+        .fullscreen-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid var(--border-light); padding-bottom: 0.75rem; margin-bottom: 1.5rem;
+        }
+        .fullscreen-header h2 {
+            font-size: 1.8rem; color: var(--border-light); margin: 0;
+            display: flex; align-items: baseline; gap: 10px;
+        }
+        .fullscreen-header h2 span {
+            font-size: 1.2rem; opacity: 0.8; font-weight: normal;
+        }
+        .fullscreen-close {
+            background: #dc3545; color: white; border: none; width: 40px; height: 40px;
+            border-radius: 50%; font-size: 20px; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.2s, background 0.2s;
+        }
+        .fullscreen-close:hover { background: #b52b38; transform: scale(1.05); }
+        .fullscreen-body {
+            flex: 1; overflow-y: auto; font-size: 1.4rem; line-height: 2.1;
+            max-width: 1000px; margin: 0 auto; width: 100%;
+        }
+        .fullscreen-body p { margin-bottom: 1.5rem; }
+        .fullscreen-footer {
+            display: flex; justify-content: center; gap: 20px; margin-top: 1.5rem;
+            padding-top: 1rem; border-top: 1px solid rgba(128,128,128,0.3);
+            flex-wrap: wrap;
+        }
+        .fullscreen-footer button {
+            background: var(--button-bg); color: white; border: none;
+            padding: 10px 30px; border-radius: 40px; font-weight: bold; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 8px; font-size: 1.1rem;
+        }
+        .fullscreen-footer button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-delete { background: #dc3545 !important; }
+        .btn-share { background: #17a2b8 !important; }
+
+        /* ثمرة اليوم */
+        .daily-collapsible { background: var(--card-bg-light); border-radius: 2rem; margin: 1rem 1.5rem; padding: 0; border-right: 8px solid var(--border-light); box-shadow: 0 4px 12px var(--shadow-light); overflow: hidden; }
+        .daily-header { display: flex; align-items: center; gap: 12px; padding: 1.2rem; cursor: pointer; user-select: none; }
+        .daily-header i:first-child { color: var(--border-light); font-size: 1.6rem; }
+        .daily-header h3 { margin: 0; color: var(--text-light); flex: 1; }
+        .daily-header .toggle-icon { font-size: 1.4rem; transition: transform 0.3s; }
+        .daily-content-wrapper { max-height: 0; padding: 0 1.2rem; overflow: hidden; transition: max-height 0.4s ease-out, padding 0.3s; }
+        .daily-collapsible.expanded .daily-content-wrapper { max-height: 800px; padding: 0 1.2rem 1.2rem 1.2rem; }
+        .daily-collapsible.expanded .toggle-icon { transform: rotate(180deg); }
+        .daily-content { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+        .daily-text { flex: 1; min-width: 250px; }
+        .daily-text .badge { background: rgba(128,128,128,0.2); padding: 2px 12px; border-radius: 30px; font-size: 0.75rem; display: inline-block; }
+        .daily-text h4 { margin: 0.5rem 0 0.25rem; }
+        .daily-actions button { background: var(--button-bg); border: none; color: var(--button-text); border-radius: 40px; padding: 6px 12px; cursor: pointer; font-size: 0.8rem; }
+
+        .daily-review-area { background: linear-gradient(135deg, #fdf8e7, #fff3cf); margin: 1rem 1.5rem; border-radius: 2rem; padding: 1.2rem; box-shadow: 0 8px 20px var(--shadow-light); }
+        .dark .daily-review-area { background: linear-gradient(135deg, #2a3b30, #1f2e25); }
+        .daily-buttons { display: flex; gap: 15px; justify-content: center; margin-bottom: 1.2rem; flex-wrap: wrap; }
+        .daily-buttons button { background-color: var(--button-bg); border: none; color: white; padding: 10px 20px; border-radius: 60px; font-weight: bold; font-size: 0.95rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .daily-buttons button:last-child { background-color: var(--accent-gold); }
+        .daily-buttons button.paste-distribute { background-color: #e67e22; }
+        .full-fruits-container, .review-display { display: none; background: var(--card-bg-light); border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 4px 12px var(--shadow-light); }
+        .single-fruit-card { max-width: 700px; margin: 0 auto; }
+        .single-fruit-card h3 { font-size: 1.8rem; margin-bottom: 1rem; color: var(--border-light); }
+        .single-fruit-card .fruit-content { font-size: 1.1rem; white-space: pre-wrap; margin: 1rem 0; }
+        .copy-fruit-btn { background: var(--button-bg); border: none; color: white; padding: 6px 12px; border-radius: 40px; cursor: pointer; font-size: 0.75rem; }
+        .fruit-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 10px; }
+        .section-badge { display: inline-block; background: rgba(128,128,128,0.2); border-radius: 30px; padding: 2px 12px; font-size: 0.8rem; margin-bottom: 0.5rem; }
+
+        .section-collapsible { margin: 1.5rem 1.5rem; border-radius: 2rem; box-shadow: 0 10px 25px var(--shadow-light); overflow: hidden; }
+        .section-header { display: flex; align-items: center; justify-content: space-between; padding: 1.2rem 1.8rem; cursor: pointer; user-select: none; border-bottom: 3px solid transparent; }
+        .section-header .section-title { font-size: 1.8rem; font-weight: 800; display: flex; align-items: center; gap: 12px; }
+        .section-header .section-title i { font-size: 1.8rem; }
+        .section-header .stat-badge { font-size: 0.9rem; background-color: rgba(0,0,0,0.1); padding: 2px 8px; border-radius: 40px; display: inline-flex; align-items: center; gap: 4px; }
+        .section-header .toggle-icon { font-size: 1.8rem; transition: transform 0.3s; }
+        .section-content { max-height: 0; padding: 0 1.8rem; overflow: hidden; transition: max-height 0.5s ease-out, padding 0.3s; }
+        .section-collapsible.expanded .section-content { max-height: 2000px; padding: 1.5rem 1.8rem; }
+        .section-collapsible.expanded .toggle-icon { transform: rotate(180deg); }
+
+        /* أرشيف وسطي */
+        .archive-section-btn {
+            background-color: #6c757d; border: none; color: white; padding: 12px 24px; border-radius: 40px;
+            font-size: 1.2rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+            font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .archive-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 2000; display: none;
+            align-items: center; justify-content: center;
+        }
+        .archive-overlay.show { display: flex; }
+        .archive-dropdown {
+            background: var(--dropdown-bg-light); border-radius: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4); width: 90%; max-width: 700px; max-height: 80vh;
+            overflow-y: auto; border: 3px solid var(--border-light); padding: 0;
+        }
+        .archive-search {
+            padding: 20px; border-bottom: 2px solid var(--border-light);
+            background: var(--dropdown-bg-light); position: sticky; top: 0; z-index: 2;
+        }
+        .archive-search input {
+            width: 100%; padding: 15px 20px; border: 2px solid var(--border-light); border-radius: 50px;
+            font-family: inherit; font-size: 1.3rem; background: var(--card-bg-light); color: var(--text-light);
+        }
+        .archive-list { padding: 10px 0; }
+        .archive-item {
+            padding: 18px 25px; border-bottom: 1px solid rgba(128,128,128,0.2); cursor: pointer;
+            display: flex; align-items: center; gap: 15px; font-size: 1.3rem;
+        }
+        .archive-item:hover { background-color: rgba(128,128,128,0.1); }
+        .archive-item .item-num {
+            font-weight: bold; background: var(--button-bg); color: white; width: 40px; height: 40px;
+            display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.2rem;
+        }
+        .archive-item .item-title { flex: 1; font-size: 1.3rem; }
+        .item-type-icon { margin-left: 10px; opacity: 0.8; font-size: 1.6rem; }
+        .archive-close-btn {
+            position: sticky; bottom: 0; background: var(--dropdown-bg-light); padding: 15px;
+            border-top: 2px solid var(--border-light); text-align: center;
+        }
+        .archive-close-btn button {
+            background: #dc3545; color: white; border: none; padding: 12px 40px;
+            border-radius: 40px; font-size: 1.2rem; font-weight: bold; cursor: pointer;
+        }
+
+        .add-collapsible { background: var(--card-bg-light); border-radius: 1.5rem; padding: 1.5rem; margin: 1rem 0; box-shadow: 0 4px 12px var(--shadow-light); border: 1px solid var(--border-light); display: none; }
+        .add-collapsible.show { display: block; }
+        .add-box textarea { width: 100%; padding: 12px 16px; border: 1px solid var(--border-light); border-radius: 24px; font-family: inherit; background: white; font-size: 0.95rem; resize: vertical; margin-bottom: 12px; line-height: 1.5; }
+        .dark .add-box textarea { background: #2a363b; color: #eee; }
+        .add-box button { background-color: var(--button-bg); border: none; color: white; padding: 10px 24px; border-radius: 40px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; }
+        .image-upload-area, .audio-upload-area { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; background: rgba(255,246,230,0.8); padding: 12px; border-radius: 28px; }
+        .image-preview { max-width: 80px; max-height: 80px; border-radius: 12px; border: 1px solid #ccc; object-fit: cover; }
+        .image-title-input { flex: 2; min-width: 150px; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 40px; font-family: inherit; font-size: 0.9rem; background: white; }
+        .dark .image-title-input { background: #2a363b; color: #eee; }
+
+        .toast-msg { position: fixed; bottom: 25px; left: 25px; background: #1f3b2c; color: #f9f3d9; padding: 12px 24px; border-radius: 60px; z-index: 1000; pointer-events: none; }
+        .backup-buttons { display: flex; justify-content: center; gap: 20px; margin: 1rem 1.5rem; flex-wrap: wrap; }
+        .backup-buttons button { background: var(--button-bg); color: white; border: none; padding: 10px 24px; border-radius: 60px; font-weight: bold; cursor: pointer; }
+        .backup-buttons button.delete-all { background: #dc3545; }
+        footer { text-align: center; padding: 1.5rem; background: #1f2a2e; color: #ccc; font-size: 0.8rem; }
+
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 1.5rem; }
+        .pagination button { background: var(--button-bg); color: white; border: none; padding: 8px 20px; border-radius: 40px; cursor: pointer; font-weight: bold; }
+        .pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .page-indicator { font-size: 1rem; background: rgba(128,128,128,0.2); padding: 4px 16px; border-radius: 30px; }
+
+        .close-section-btn { background: #dc3545; color: white; border: none; padding: 10px 30px; border-radius: 40px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; margin: 1.5rem auto 0; }
+
+        /* نافذة الرقم السري */
+        .password-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 30000; display: flex;
+            align-items: center; justify-content: center;
+        }
+        .password-box {
+            background: var(--card-bg-light); padding: 2rem; border-radius: 2rem;
+            width: 90%; max-width: 400px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .password-box h3 { margin-bottom: 1.5rem; color: var(--text-light); }
+        .password-box input {
+            width: 100%; padding: 12px 20px; font-size: 1.5rem; text-align: center;
+            border: 2px solid var(--border-light); border-radius: 40px; margin-bottom: 1.5rem;
+            background: white; color: #1e2a2e; direction: ltr;
+        }
+        .password-box button {
+            background: var(--button-bg); color: white; border: none;
+            padding: 10px 24px; border-radius: 40px; font-weight: bold; cursor: pointer;
+            margin: 0 5px; font-size: 1rem;
+        }
+        .password-box .cancel-btn { background: #6c757d; }
+
+        @media (max-width: 700px) {
+            .section-collapsible { margin: 1rem; }
+            .section-header { padding: 1rem; }
+            .section-header .section-title { font-size: 1.4rem; }
+            .hero h1 { font-size: 2.5rem; }
+            .fullscreen-content { padding: 1rem; }
+            .fullscreen-body { font-size: 1.2rem; }
+            .archive-item { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i> <span>الوضع الليلي</span></button>
+
+<div class="hero">
+    <h1>🌳 بستان الحياة 📖</h1>
+    <div class="sub-quote">تجول واقطف ألذ الثمار الفكرية</div>
+    <div class="sub-quote-small">غذي روحك وعقلك وجسدك وتحكم بأموالك وتعلم المهارات الحياتية</div>
+</div>
+
+<div class="daily-collapsible" id="dailyCollapsible">
+    <div class="daily-header" id="dailyHeader">
+        <i class="fas fa-calendar-alt"></i>
+        <h3>🍃 ثمرة اليوم 🍃</h3>
+        <i class="fas fa-chevron-down toggle-icon"></i>
+    </div>
+    <div class="daily-content-wrapper" id="dailyContentWrapper">
+        <div id="dailyFruitContent">✨ جارٍ التحميل...</div>
+    </div>
+</div>
+
+<div class="daily-review-area">
+    <div class="daily-buttons">
+        <button id="takeDailyBtn"><i class="fas fa-calendar-day"></i> خذ خمس ثمرات</button>
+        <button id="reviewBtn"><i class="fas fa-book-open"></i> مراجعة الثمرات</button>
+        <button id="pasteDistributeBtn" class="paste-distribute"><i class="fas fa-paste"></i> لصق وتوزيع تلقائي</button>
+    </div>
+    <div id="fullFruitsContainer" class="full-fruits-container"></div>
+    <div id="reviewDisplay" class="review-display"></div>
+</div>
+
+<div id="app"></div>
+
+<div class="backup-buttons">
+    <button id="exportDataBtn"><i class="fas fa-download"></i> 💾 تصدير البيانات</button>
+    <button id="importDataBtn"><i class="fas fa-upload"></i> 📂 استيراد البيانات (دمج)</button>
+    <button id="deleteAllDataBtn" class="delete-all"><i class="fas fa-trash-alt"></i> 🗑️ حذف جميع البيانات</button>
+    <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+</div>
+
+<footer>📦 البيانات محفوظة في متصفحك | نسخ احتياطي تلقائي كل 5 دقائق</footer>
+
+<script>
+    (function(){
+        const SECTIONS = [
+            { id: "soul", name: "ثمرة الروح", icon: "fas fa-feather-alt", borderColor: "#2b7a4b", storageKey: "bustan_soul", lightBg: "#c8e6c9", darkBg: "#2e5e3b" },
+            { id: "mind", name: "ثمرة العقل", icon: "fas fa-brain", borderColor: "#3a6ea5", storageKey: "bustan_mind", lightBg: "#bbdefb", darkBg: "#1a3a5c" },
+            { id: "body", name: "ثمرة الجسد", icon: "fas fa-heartbeat", borderColor: "#a5673f", storageKey: "bustan_body", lightBg: "#ffe0b2", darkBg: "#5c3a1a" },
+            { id: "wealth", name: "ثمرة المال", icon: "fas fa-coins", borderColor: "#c7362b", storageKey: "bustan_wealth", lightBg: "#ffcdd2", darkBg: "#6b2e2e" },
+            { id: "skills", name: "المهارات", icon: "fas fa-tools", borderColor: "#e6b422", storageKey: "bustan_skills", lightBg: "#fff9c4", darkBg: "#5c4a1a" }
+        ];
+
+        const initialData = {
+            "bustan_soul": [],
+            "bustan_mind": [],
+            "bustan_body": [],
+            "bustan_wealth": [],
+            "bustan_skills": []
+        };
+
+        function loadData(key) { try { return JSON.parse(localStorage.getItem(key)) || initialData[key] || []; } catch { return initialData[key] || []; } }
+        function saveData(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+
+        // دالة المشاركة
+        function shareItem(item) {
+            const shareText = `${item.title}\n\n${item.content}`;
+            if (navigator.share) {
+                navigator.share({ title: item.title, text: shareText }).catch(err => {
+                    if (err.name !== 'AbortError') showToast('❌ تعذرت المشاركة', 'error');
+                });
+            } else {
+                navigator.clipboard.writeText(shareText).then(() => showToast('📋 تم نسخ المحتوى للمشاركة')).catch(() => showToast('❌ تعذر النسخ', 'error'));
+            }
+        }
+
+        // دالة طلب الرقم السري
+        function requestPasswordAndDelete(callback) {
+            const modal = document.createElement('div');
+            modal.className = 'password-modal';
+            modal.innerHTML = `
+                <div class="password-box">
+                    <h3>🔐 أدخل الرقم السري للحذف</h3>
+                    <input type="password" id="passwordInput" placeholder="الرقم السري" inputmode="numeric">
+                    <div>
+                        <button id="confirmDeleteBtn">تأكيد</button>
+                        <button class="cancel-btn" id="cancelDeleteBtn">إلغاء</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            const input = modal.querySelector('#passwordInput'); input.focus();
+            const cleanup = () => modal.remove();
+            modal.querySelector('#confirmDeleteBtn').onclick = () => {
+                const entered = input.value.trim();
+                const normalized = entered.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g, '');
+                if (normalized === '333777') { cleanup(); callback(true); }
+                else { showToast('❌ الرقم السري غير صحيح', 'error'); input.value = ''; input.focus(); }
+            };
+            modal.querySelector('#cancelDeleteBtn').onclick = () => { cleanup(); callback(false); };
+            modal.onclick = (e) => { if (e.target === modal) cleanup(); };
+        }
+
+        function deleteAllData() {
+            requestPasswordAndDelete((confirmed) => {
+                if (confirmed) {
+                    SECTIONS.forEach(sec => { localStorage.removeItem(sec.storageKey); saveData(sec.storageKey, []); });
+                    showToast('✅ تم الحذف'); updateAllStats(); updateDaily();
+                    SECTIONS.forEach(cfg => buildArchiveDropdown(cfg.id, cfg.storageKey, `archive-${cfg.id}`));
+                    document.querySelectorAll('[id^="display-area-"]').forEach(el => el.innerHTML = '');
+                }
+            });
+        }
+
+        setInterval(() => {
+            const backup = {}; SECTIONS.forEach(s => backup[s.storageKey] = loadData(s.storageKey));
+            localStorage.setItem('bustan_auto_backup', JSON.stringify({ ts: new Date().toISOString(), data: backup }));
+        }, 300000);
+
+        const themeToggle = document.getElementById('themeToggle');
+        function applyTheme(d) { document.body.classList.toggle('dark', d); themeToggle.innerHTML = d ? '<i class="fas fa-sun"></i> الوضع النهاري' : '<i class="fas fa-moon"></i> الوضع الليلي'; localStorage.setItem('bustan_theme', d?'dark':'light'); }
+        applyTheme(localStorage.getItem('bustan_theme') === 'dark');
+        themeToggle.onclick = () => applyTheme(!document.body.classList.contains('dark'));
+
+        function showToast(m, t='success') {
+            const d = document.createElement('div'); d.className = 'toast-msg';
+            d.style.backgroundColor = t==='error'?'#9b2e2e':'#1f3b2c';
+            d.innerHTML = `<i class="fas ${t==='error'?'fa-exclamation-triangle':'fa-check-circle'}"></i> ${m}`;
+            document.body.appendChild(d); setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 300); }, 2000);
+        }
+        function escapeHtml(s) { if(!s) return ''; return s.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+
+        let activeAudio = null;
+        function stopAudio() { if(activeAudio) { activeAudio.pause(); activeAudio = null; } }
+        function playAudio(src, onState) {
+            stopAudio(); if(!src) return null;
+            try { const a = new Audio(src); activeAudio = a; a.play(); a.onended = a.onpause = () => { if(activeAudio === a) activeAudio = null; if(onState) onState(false); }; if(onState) onState(true); return a; }
+            catch { showToast("خطأ في التشغيل", "error"); return null; }
+        }
+
+        function showFullscreenImage(img, title) {
+            const m = document.createElement('div'); m.className = 'fullscreen-modal';
+            m.innerHTML = `<button class="close-fullscreen"><i class="fas fa-times"></i></button><img src="${escapeHtml(img)}" alt="${escapeHtml(title)}">`;
+            document.body.appendChild(m); m.querySelector('.close-fullscreen').onclick = () => m.remove();
+            m.onclick = e => { if(e.target === m) m.remove(); };
+        }
+
+        function deleteSingleItem(item, sectionKey, callback) {
+            requestPasswordAndDelete((confirmed) => {
+                if (confirmed) {
+                    const items = loadData(sectionKey).filter(i => i.id !== item.id);
+                    saveData(sectionKey, items); showToast('🗑️ تم حذف الثمرة'); updateAllStats(); updateDaily();
+                    const section = SECTIONS.find(s => s.storageKey === sectionKey);
+                    if (section) buildArchiveDropdown(section.id, sectionKey, `archive-${section.id}`);
+                    if (callback) callback();
+                }
+            });
+        }
+
+        function showFullDialogList(list, index, sectionKey) {
+            if (!list || list.length === 0) return;
+            let currentIndex = index;
+            const viewer = document.createElement('div'); viewer.className = 'fullscreen-viewer';
+            function renderContent() {
+                const item = list[currentIndex];
+                const total = list.length;
+                let formatted = escapeHtml(item.content).replace(/\n\n+/g, '</p><p>').replace(/\n/g, '<br>');
+                viewer.innerHTML = `
+                    <div class="fullscreen-content">
+                        <div class="fullscreen-header">
+                            <h2>${escapeHtml(item.title)} <span>(${escapeHtml(item.sectionName || '')})</span></h2>
+                            <button class="fullscreen-close"><i class="fas fa-times"></i></button>
+                        </div>
+                        <div class="fullscreen-body"><p>${formatted}</p></div>
+                        <div class="fullscreen-footer">
+                            ${total > 1 ? `<button id="fsPrevBtn" ${currentIndex === 0 ? 'disabled' : ''}><i class="fas fa-chevron-right"></i> السابق</button>` : ''}
+                            ${total > 1 ? `<span class="page-indicator" style="background:transparent; color:var(--text-light);">${currentIndex+1} من ${total}</span>` : ''}
+                            ${total > 1 ? `<button id="fsNextBtn" ${currentIndex === total - 1 ? 'disabled' : ''}>التالي <i class="fas fa-chevron-left"></i></button>` : ''}
+                            <button id="fsShareBtn" class="btn-share"><i class="fas fa-share-alt"></i> مشاركة</button>
+                            <button id="fsDeleteBtn" class="btn-delete"><i class="fas fa-trash-alt"></i> حذف</button>
+                        </div>
+                    </div>
+                `;
+                viewer.querySelector('.fullscreen-close').onclick = () => viewer.remove();
+                viewer.querySelector('#fsShareBtn').onclick = () => shareItem(item);
+                viewer.querySelector('#fsDeleteBtn').onclick = () => deleteSingleItem(item, sectionKey, () => viewer.remove());
+                if (total > 1) {
+                    viewer.querySelector('#fsPrevBtn')?.addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; renderContent(); } });
+                    viewer.querySelector('#fsNextBtn')?.addEventListener('click', () => { if (currentIndex < total - 1) { currentIndex++; renderContent(); } });
+                }
+            }
+            renderContent(); document.body.appendChild(viewer);
+            viewer.onclick = e => { if (e.target === viewer) viewer.remove(); };
+        }
+
+        function updateAllStats() { SECTIONS.forEach(s => { const sp = document.getElementById(`stat-${s.id}`); if(sp) sp.innerHTML = `<i class="fas fa-database"></i> ${loadData(s.storageKey).length}`; }); }
+
+        function updateDaily() {
+            const all = []; SECTIONS.forEach(s => loadData(s.storageKey).forEach(i => all.push({...i, sectionName: s.name, borderColor: s.borderColor})));
+            const c = document.getElementById("dailyFruitContent");
+            if(!all.length) { c.innerHTML = "🌱 لا توجد ثمرات بعد."; return; }
+            const f = all[Math.floor(Math.random() * all.length)];
+            const preview = f.content.length > 150 ? f.content.substring(0,150) + '…' : f.content;
+            c.innerHTML = `<div class="daily-content"><div class="daily-text"><span class="badge">${escapeHtml(f.sectionName)}</span><h4>${escapeHtml(f.title)}</h4><p>${escapeHtml(preview)}</p></div><div class="daily-actions"><button id="copyDailyBtn"><i class="fas fa-copy"></i> نسخ</button><button id="shareDailyBtn" class="btn-share"><i class="fas fa-share-alt"></i> مشاركة</button><button id="viewDailyBtn" class="view-full-btn"><i class="fas fa-expand"></i> عرض كامل</button></div></div>`;
+            document.getElementById("copyDailyBtn").onclick = () => { if(f.type!=='image') navigator.clipboard.writeText(f.content).then(()=>showToast("📋 تم النسخ")); else showToast("لا يمكن نسخ الصورة","info"); };
+            document.getElementById("shareDailyBtn").onclick = () => shareItem(f);
+            document.getElementById("viewDailyBtn").onclick = () => showFullDialogList([f], 0, f.storageKey);
+        }
+
+        // ----- خمس ثمرات -----
+        let fivePage = 0, fiveList = [];
+        function prepareFive() {
+            const latest = SECTIONS.map(s => { const items = loadData(s.storageKey); return items.length ? {...items[items.length-1], sectionName: s.name, storageKey: s.storageKey, borderColor: s.borderColor} : null; }).filter(Boolean);
+            return latest.sort((a,b) => b.id - a.id).slice(0, 5);
+        }
+        function renderFive() {
+            const c = document.getElementById("fullFruitsContainer");
+            const total = fiveList.length;
+            if (total === 0) { c.innerHTML = '<p>لا توجد ثمرات بعد.</p>'; return; }
+            if (fivePage >= total) fivePage = total - 1;
+            if (fivePage < 0) fivePage = 0;
+            const f = fiveList[fivePage];
+            
+            c.innerHTML = `<div class="single-fruit-card">
+                <div class="section-badge">${escapeHtml(f.sectionName)}</div>
+                <h3>${escapeHtml(f.title)}</h3>
+                <div class="fruit-content">${escapeHtml(f.content).replace(/\n/g, '<br>')}</div>
+                <div class="fruit-footer">
+                    <button class="copy-fruit-btn" data-key="${f.storageKey}" data-id="${f.id}" data-content="${encodeURIComponent(f.content)}"><i class="fas fa-copy"></i> نسخ</button>
+                    <button class="share-fruit-btn btn-share"><i class="fas fa-share-alt"></i> مشاركة</button>
+                    <button class="view-full-btn">عرض بملء الشاشة</button>
+                    <button class="delete-fruit-btn btn-delete" data-key="${f.storageKey}" data-id="${f.id}"><i class="fas fa-trash-alt"></i> حذف</button>
+                    <span><i class="far fa-copy"></i> ${f.copyCount||0}</span>
+                </div>
+            </div>`;
+            
+            c.querySelector('.copy-fruit-btn').onclick = async function() {
+                if(f.type==='image') { showToast("لا يمكن نسخ الصورة","info"); return; }
+                await navigator.clipboard.writeText(f.content);
+                const items = loadData(this.dataset.key); const idx = items.findIndex(i => i.id == this.dataset.id);
+                if(idx!==-1) { items[idx].copyCount = (items[idx].copyCount||0)+1; saveData(this.dataset.key, items); c.querySelector('span').innerHTML = `<i class="far fa-copy"></i> ${items[idx].copyCount}`; }
+            };
+            c.querySelector('.share-fruit-btn').onclick = () => shareItem(f);
+            c.querySelector('.view-full-btn').onclick = () => showFullDialogList(fiveList, fivePage, f.storageKey);
+            c.querySelector('.delete-fruit-btn').onclick = () => {
+                deleteSingleItem(f, f.storageKey, () => {
+                    fiveList = prepareFive();
+                    if (fiveList.length === 0) { c.style.display = 'none'; }
+                    else { if (fivePage >= fiveList.length) fivePage = fiveList.length - 1; renderFive(); }
+                });
+            };
+            
+            if (total > 1) {
+                const pag = document.createElement('div'); pag.className = 'pagination';
+                pag.innerHTML = `
+                    <button id="fivePrevBtn" ${fivePage === 0 ? 'disabled' : ''}><i class="fas fa-chevron-right"></i> السابق</button>
+                    <span class="page-indicator">${fivePage + 1} من ${total}</span>
+                    <button id="fiveNextBtn" ${fivePage >= total - 1 ? 'disabled' : ''}>التالي <i class="fas fa-chevron-left"></i></button>
+                `;
+                c.appendChild(pag);
+                document.getElementById("fivePrevBtn")?.addEventListener("click", () => { if (fivePage > 0) { fivePage--; renderFive(); } });
+                document.getElementById("fiveNextBtn")?.addEventListener("click", () => { if (fivePage < total - 1) { fivePage++; renderFive(); } });
+            }
+            
+            const closeDiv = document.createElement('div'); closeDiv.style.textAlign='center';
+            closeDiv.innerHTML = `<button class="close-section-btn"><i class="fas fa-times"></i> إغلاق</button>`;
+            closeDiv.querySelector('button').onclick = () => { c.style.display = "none"; };
+            c.appendChild(closeDiv);
+        }
+        function toggleFive() {
+            const c = document.getElementById("fullFruitsContainer");
+            if (c.style.display === "block") { c.style.display = "none"; return; }
+            fiveList = prepareFive();
+            if (!fiveList.length) { showToast("لا توجد ثمرات كافية", "info"); return; }
+            fivePage = 0; renderFive(); c.style.display = "block";
+        }
+
+        // ----- مراجعة الثمرات -----
+        let reviewPage = 0, reviewList = [];
+        function prepareReview() {
+            let all = []; SECTIONS.forEach(s => loadData(s.storageKey).forEach(i => all.push({...i, sectionName: s.name, borderColor: s.borderColor})));
+            all.sort((a,b) => a.id - b.id);
+            return all.slice(0, 5);
+        }
+        function showReviewAll() {
+            const c = document.getElementById("reviewDisplay");
+            reviewList = prepareReview();
+            const total = reviewList.length;
+            if (total === 0) { c.innerHTML = `<div style="text-align:center; padding:2rem;">🌱 لا توجد ثمرات بعد.</div>`; return; }
+            if (reviewPage >= total) reviewPage = total - 1;
+            if (reviewPage < 0) reviewPage = 0;
+            const f = reviewList[reviewPage];
+            
+            c.innerHTML = `<h3 style="margin-bottom:1rem;"><i class="fas fa-history"></i> أقدم 5 ثمرات (${total} ثمرة)</h3>
+                <div class="single-fruit-card">
+                    <div class="section-badge">${escapeHtml(f.sectionName)}</div>
+                    <h3>${escapeHtml(f.title)}</h3>
+                    <div class="fruit-content">${escapeHtml(f.content).replace(/\n/g, '<br>')}</div>
+                    <div class="fruit-footer">
+                        <button class="copy-fruit-btn" data-key="${SECTIONS.find(s => s.name === f.sectionName)?.storageKey || ''}" data-id="${f.id}" data-content="${encodeURIComponent(f.content)}"><i class="fas fa-copy"></i> نسخ</button>
+                        <button class="share-fruit-btn btn-share"><i class="fas fa-share-alt"></i> مشاركة</button>
+                        <button class="view-full-btn">عرض بملء الشاشة</button>
+                        <button class="delete-fruit-btn btn-delete" data-key="${SECTIONS.find(s => s.name === f.sectionName)?.storageKey || ''}" data-id="${f.id}"><i class="fas fa-trash-alt"></i> حذف</button>
+                        <span><i class="far fa-copy"></i> ${f.copyCount||0}</span>
+                    </div>
+                </div>`;
+            
+            c.querySelector('.copy-fruit-btn').onclick = async function() {
+                if(f.type==='image') { showToast("لا يمكن نسخ الصورة","info"); return; }
+                await navigator.clipboard.writeText(f.content);
+                const items = loadData(this.dataset.key); const idx = items.findIndex(i => i.id == this.dataset.id);
+                if(idx!==-1) { items[idx].copyCount = (items[idx].copyCount||0)+1; saveData(this.dataset.key, items); c.querySelector('span').innerHTML = `<i class="far fa-copy"></i> ${items[idx].copyCount}`; }
+            };
+            c.querySelector('.share-fruit-btn').onclick = () => shareItem(f);
+            c.querySelector('.view-full-btn').onclick = () => showFullDialogList(reviewList, reviewPage, f.storageKey);
+            c.querySelector('.delete-fruit-btn').onclick = () => {
+                deleteSingleItem(f, f.storageKey, () => {
+                    reviewList = prepareReview();
+                    if (reviewList.length === 0) { c.style.display = 'none'; }
+                    else { if (reviewPage >= reviewList.length) reviewPage = reviewList.length - 1; showReviewAll(); }
+                });
+            };
+            
+            if (total > 1) {
+                const pag = document.createElement('div'); pag.className = 'pagination';
+                pag.innerHTML = `
+                    <button id="reviewPrevBtn"><i class="fas fa-chevron-right"></i> السابق</button>
+                    <span class="page-indicator">${reviewPage + 1} من ${total}</span>
+                    <button id="reviewNextBtn">التالي <i class="fas fa-chevron-left"></i></button>
+                `;
+                c.appendChild(pag);
+                document.getElementById("reviewPrevBtn").addEventListener("click", () => { reviewPage = (reviewPage - 1 + total) % total; showReviewAll(); });
+                document.getElementById("reviewNextBtn").addEventListener("click", () => { reviewPage = (reviewPage + 1) % total; showReviewAll(); });
+            }
+            
+            const closeDiv = document.createElement('div'); closeDiv.style.textAlign='center';
+            closeDiv.innerHTML = `<button class="close-section-btn"><i class="fas fa-times"></i> إغلاق</button>`;
+            closeDiv.querySelector('button').onclick = () => { c.style.display = "none"; };
+            c.appendChild(closeDiv);
+        }
+        function showReviewPanel() { 
+            document.getElementById("fullFruitsContainer").style.display = "none";
+            document.getElementById("reviewDisplay").style.display = "block"; 
+            reviewPage = 0; showReviewAll(); 
+        }
+
+        // ----- أرشيف وسطي مع بحث -----
+        function buildArchiveDropdown(sid, key, containerId) {
+            const items = loadData(key);
+            const overlay = document.getElementById(`archive-overlay-${sid}`);
+            if (!overlay) return;
+            
+            const searchInput = overlay.querySelector('.archive-search input');
+            const listContainer = overlay.querySelector('.archive-list');
+            
+            function renderFiltered(filterText = '') {
+                const filtered = items.filter(item => item.title.toLowerCase().includes(filterText.toLowerCase()));
+                listContainer.innerHTML = '';
+                if (filtered.length === 0) {
+                    listContainer.innerHTML = `<div class="archive-item"><span style="opacity:0.7;">📭 لا توجد نتائج</span></div>`;
+                    return;
+                }
+                filtered.forEach((item, idx) => {
+                    const div = document.createElement('div'); div.className = 'archive-item';
+                    const icon = item.type==='image'?'🖼️':(item.audioData?'🎧':'📝');
+                    div.innerHTML = `<span class="item-num">${idx+1}</span><span class="item-title">${escapeHtml(item.title)}</span><span class="item-type-icon">${icon}</span>`;
+                    div.onclick = () => { 
+                        showFullDialogList([{...item, sectionName: SECTIONS.find(s=>s.id===sid).name}], 0, key);
+                        overlay.classList.remove('show');
+                    };
+                    listContainer.appendChild(div);
+                });
+            }
+            
+            renderFiltered();
+            searchInput.value = '';
+            searchInput.oninput = (e) => renderFiltered(e.target.value);
+            
+            overlay.classList.add('show');
+        }
+
+        function createSection(cfg) {
+            const sectionDiv = document.createElement('div'); sectionDiv.className = 'section-collapsible';
+            const isDark = document.body.classList.contains('dark');
+            sectionDiv.style.backgroundColor = isDark ? cfg.darkBg : cfg.lightBg;
+            
+            // إنشاء overlay للأرشيف
+            const overlay = document.createElement('div');
+            overlay.className = 'archive-overlay';
+            overlay.id = `archive-overlay-${cfg.id}`;
+            overlay.innerHTML = `
+                <div class="archive-dropdown">
+                    <div class="archive-search">
+                        <input type="text" placeholder="🔍 بحث في العناوين...">
+                    </div>
+                    <div class="archive-list"></div>
+                    <div class="archive-close-btn">
+                        <button><i class="fas fa-times"></i> إغلاق</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            overlay.querySelector('.archive-close-btn button').onclick = () => overlay.classList.remove('show');
+            overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove('show'); };
+            
+            sectionDiv.innerHTML = `
+                <div class="section-header">
+                    <div class="section-title"><i class="${cfg.icon}"></i> ${cfg.name} <span class="stat-badge" id="stat-${cfg.id}"><i class="fas fa-database"></i> 0</span></div>
+                    <i class="fas fa-chevron-down toggle-icon"></i>
+                </div>
+                <div class="section-content">
+                    <div style="display: flex; gap: 15px; margin-bottom: 20px; align-items: center;">
+                        <button class="archive-section-btn" id="archiveBtn-${cfg.id}"><i class="fas fa-list-ul"></i> أرشيف القسم</button>
+                        <button class="add-section-btn" id="toggleAddBtn-${cfg.id}"><i class="fas fa-plus-circle"></i> أضف ثمرة</button>
+                    </div>
+                    <div class="add-collapsible" id="addCollapsible-${cfg.id}">
+                        <div class="add-box">
+                            <textarea id="raw-${cfg.id}" rows="4" placeholder="الصق النص هنا..."></textarea>
+                            <div class="image-upload-area">
+                                <input type="file" id="imageInput-${cfg.id}" accept="image/*" style="display:none;">
+                                <button id="uploadImageBtn-${cfg.id}"><i class="fas fa-image"></i> 📷 ارفع صورة</button>
+                                <input id="imageTitle-${cfg.id}" class="image-title-input" placeholder="عنوان الصورة" style="display:none;">
+                                <img id="imagePreview-${cfg.id}" class="image-preview" style="display:none;">
+                                <button id="clearImageBtn-${cfg.id}" style="background:#dc3545; display:none;"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="audio-upload-area">
+                                <input type="file" id="audioInput-${cfg.id}" accept="audio/*" style="display:none;">
+                                <button id="uploadAudioBtn-${cfg.id}"><i class="fas fa-microphone"></i> 🎤 ارفع صوت</button>
+                                <span id="audioFileName-${cfg.id}"></span>
+                                <button id="clearAudioBtn-${cfg.id}" style="background:#dc3545; display:none;"><i class="fas fa-times"></i></button>
+                                <button id="previewAudioBtn-${cfg.id}" style="background:#6f42c1; display:none;"><i class="fas fa-play"></i> معاينة</button>
+                            </div>
+                            <button id="add-${cfg.id}"><i class="fas fa-plus-circle"></i> أضف الثمرة</button>
+                        </div>
+                    </div>
+                    <div id="display-area-${cfg.id}"></div>
+                </div>
+            `;
+            
+            const header = sectionDiv.querySelector('.section-header');
+            header.addEventListener('click', (e) => { if (!e.target.closest('button')) sectionDiv.classList.toggle('expanded'); });
+            
+            const toggleBtn = sectionDiv.querySelector(`#toggleAddBtn-${cfg.id}`);
+            const collapsible = sectionDiv.querySelector(`#addCollapsible-${cfg.id}`);
+            toggleBtn.onclick = (e) => { e.stopPropagation(); collapsible.classList.toggle('show'); };
+            
+            const archiveBtn = sectionDiv.querySelector(`#archiveBtn-${cfg.id}`);
+            archiveBtn.onclick = (e) => {
+                e.stopPropagation();
+                buildArchiveDropdown(cfg.id, cfg.storageKey, `archive-${cfg.id}`);
+            };
+            
+            const textarea = sectionDiv.querySelector(`#raw-${cfg.id}`);
+            const addBtn = sectionDiv.querySelector(`#add-${cfg.id}`);
+            let selectedImage = null, selectedAudio = null, audioPlaying = false;
+            
+            sectionDiv.querySelector(`#uploadImageBtn-${cfg.id}`).onclick = () => sectionDiv.querySelector(`#imageInput-${cfg.id}`).click();
+            sectionDiv.querySelector(`#imageInput-${cfg.id}`).onchange = e => {
+                const f = e.target.files[0]; if(!f) return;
+                const r = new FileReader(); r.onload = ev => { selectedImage = ev.target.result; sectionDiv.querySelector(`#imagePreview-${cfg.id}`).src = selectedImage; sectionDiv.querySelector(`#imagePreview-${cfg.id}`).style.display = 'block'; sectionDiv.querySelector(`#imageTitle-${cfg.id}`).style.display = 'block'; sectionDiv.querySelector(`#clearImageBtn-${cfg.id}`).style.display = 'inline-flex'; textarea.disabled = true; }; r.readAsDataURL(f);
+            };
+            sectionDiv.querySelector(`#clearImageBtn-${cfg.id}`).onclick = () => { selectedImage = null; sectionDiv.querySelector(`#imagePreview-${cfg.id}`).style.display = 'none'; sectionDiv.querySelector(`#imageTitle-${cfg.id}`).style.display = 'none'; sectionDiv.querySelector(`#clearImageBtn-${cfg.id}`).style.display = 'none'; textarea.disabled = false; };
+            sectionDiv.querySelector(`#uploadAudioBtn-${cfg.id}`).onclick = () => sectionDiv.querySelector(`#audioInput-${cfg.id}`).click();
+            sectionDiv.querySelector(`#audioInput-${cfg.id}`).onchange = e => {
+                const f = e.target.files[0]; if(!f) return;
+                const r = new FileReader(); r.onload = ev => { selectedAudio = ev.target.result; sectionDiv.querySelector(`#audioFileName-${cfg.id}`).textContent = f.name; sectionDiv.querySelector(`#clearAudioBtn-${cfg.id}`).style.display = 'inline-flex'; sectionDiv.querySelector(`#previewAudioBtn-${cfg.id}`).style.display = 'inline-flex'; }; r.readAsDataURL(f);
+            };
+            sectionDiv.querySelector(`#clearAudioBtn-${cfg.id}`).onclick = () => { selectedAudio = null; sectionDiv.querySelector(`#audioFileName-${cfg.id}`).textContent = ''; sectionDiv.querySelector(`#clearAudioBtn-${cfg.id}`).style.display = 'none'; sectionDiv.querySelector(`#previewAudioBtn-${cfg.id}`).style.display = 'none'; stopAudio(); };
+            sectionDiv.querySelector(`#previewAudioBtn-${cfg.id}`).onclick = function() { 
+                if(audioPlaying) { stopAudio(); audioPlaying = false; this.innerHTML = '<i class="fas fa-play"></i> معاينة'; } 
+                else { playAudio(selectedAudio, p => { audioPlaying = p; this.innerHTML = p ? '<i class="fas fa-stop"></i> إيقاف' : '<i class="fas fa-play"></i> معاينة'; }); audioPlaying = true; this.innerHTML = '<i class="fas fa-stop"></i> إيقاف'; } 
+            };
+            
+            addBtn.onclick = () => {
+                let newItem;
+                if(selectedImage) { 
+                    const title = sectionDiv.querySelector(`#imageTitle-${cfg.id}`).value.trim(); 
+                    if(!title) { showToast("عنوان الصورة مطلوب","error"); return; } 
+                    newItem = { id: Date.now()+Math.random(), title, content:"", imageData: selectedImage, type:"image", copyCount:0, audioData: selectedAudio }; 
+                } else { 
+                    const raw = textarea.value.trim(); if(!raw) { showToast("أدخل نصاً","error"); return; } 
+                    newItem = { id: Date.now()+Math.random(), title: raw.split('\n')[0].substring(0,60), content: raw, type:"text", copyCount:0, audioData: selectedAudio }; 
+                }
+                const items = loadData(cfg.storageKey); items.push(newItem); saveData(cfg.storageKey, items);
+                textarea.value = ''; selectedImage = null; sectionDiv.querySelector(`#imagePreview-${cfg.id}`).style.display = 'none'; sectionDiv.querySelector(`#imageTitle-${cfg.id}`).style.display = 'none'; sectionDiv.querySelector(`#clearImageBtn-${cfg.id}`).style.display = 'none'; textarea.disabled = false;
+                selectedAudio = null; sectionDiv.querySelector(`#audioFileName-${cfg.id}`).textContent = ''; sectionDiv.querySelector(`#clearAudioBtn-${cfg.id}`).style.display = 'none'; sectionDiv.querySelector(`#previewAudioBtn-${cfg.id}`).style.display = 'none';
+                collapsible.classList.remove('show'); updateAllStats(); updateDaily(); showToast("✅ تمت الإضافة");
+            };
+            
+            const observer = new MutationObserver(() => { sectionDiv.style.backgroundColor = document.body.classList.contains('dark') ? cfg.darkBg : cfg.lightBg; });
+            observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+            
+            return sectionDiv;
+        }
+
+        // ---------- دوال التصدير والاستيراد واللصق التلقائي ----------
+        function splitIntoFiveParts(fullText) {
+            let text = fullText.trim(); const seps = ['==========', '----------', '__________', '**********', '••••••••••', '——————————', 'ــــــــــــــ', '\n\n\n', '\n\n==========\n\n'];
+            let parts = []; for (let sep of seps) if (text.includes(sep)) { parts = text.split(sep).map(p => p.trim()).filter(p => p.length > 0); break; }
+            if (parts.length < 5) parts = text.split(/\n\s*\n\s*\n+/).map(p => p.trim()).filter(p => p.length > 0);
+            if (parts.length < 5) parts = text.split(/(?=🌳|ثمرة|بستان)/).map(p => p.trim()).filter(p => p.length > 10);
+            if (parts.length < 5) { const paragraphs = text.split('\n\n').filter(p => p.trim().length > 20); parts = paragraphs.slice(0, 5); }
+            if (parts.length > 5) parts = [...parts.slice(0, 4), parts.slice(4).join('\n\n==========\n\n')];
+            while (parts.length < 5) parts.push('');
+            return parts.slice(0, 5).map(content => { if (!content) return { title: 'ثمرة فارغة', content: '' }; const lines = content.split('\n'); const title = lines[0].trim().substring(0, 60) || 'ثمرة بدون عنوان'; return { title, content }; });
+        }
+
+        function showPasteDistributeModal() {
+            const modal = document.createElement('div'); modal.className = 'paste-modal';
+            modal.innerHTML = `<div class="paste-content"><h2><i class="fas fa-paste" style="color:#e67e22;"></i> لصق وتوزيع تلقائي</h2><div class="separator-hint"><i class="fas fa-info-circle"></i> استخدم فاصلاً مثل ========== أو سطرين فارغين بين كل ثمرة.</div><textarea id="pasteFullText" class="paste-textarea" placeholder="الصق النصوص الخمسة هنا..."></textarea><button id="analyzePasteBtn" style="background:var(--button-bg); color:white; border:none; padding:10px 20px; border-radius:40px; cursor:pointer; width:100%; margin-bottom:1rem;"><i class="fas fa-magic"></i> تحليل وتوزيع</button><div id="pastePreview" style="display:none;"><h4>📋 المعاينة - سيتم التوزيع كالتالي:</h4><div class="preview-grid" id="previewGrid"></div><div class="quick-actions"><button id="confirmPasteBtn" style="background:#28a745; color:white; border:none; padding:12px 24px; border-radius:40px; cursor:pointer;"><i class="fas fa-check-circle"></i> تأكيد وحفظ</button><button id="cancelPasteBtn" style="background:#6c757d; color:white; border:none; padding:12px 24px; border-radius:40px; cursor:pointer;">إلغاء</button></div></div><button id="closePasteModalBtn" style="background:transparent; border:1px solid #ccc; color:var(--text-light); padding:8px 16px; border-radius:40px; cursor:pointer; margin-top:1rem; width:100%;">إغلاق</button></div>`;
+            document.body.appendChild(modal);
+            const textarea = modal.querySelector('#pasteFullText'); const analyzeBtn = modal.querySelector('#analyzePasteBtn'); const previewDiv = modal.querySelector('#pastePreview'); const previewGrid = modal.querySelector('#previewGrid'); let analyzedParts = [];
+            analyzeBtn.onclick = () => { if (!textarea.value.trim()) { showToast('الرجاء لصق النصوص أولاً', 'error'); return; } analyzedParts = splitIntoFiveParts(textarea.value); previewGrid.innerHTML = ''; analyzedParts.forEach((part, idx) => { const section = SECTIONS[idx]; const div = document.createElement('div'); div.className = 'preview-item'; div.style.borderRightColor = section.borderColor; div.innerHTML = `<h5><i class="${section.icon}"></i> ${section.name}</h5><p><strong>${escapeHtml(part.title)}</strong></p><p>${escapeHtml(part.content.substring(0,100))}${part.content.length>100?'...':''}</p>`; previewGrid.appendChild(div); }); previewDiv.style.display = 'block'; showToast('✅ تم التحليل'); };
+            modal.querySelector('#confirmPasteBtn').onclick = () => { if (analyzedParts.length !== 5) { showToast('يجب تحليل النصوص أولاً', 'error'); return; } SECTIONS.forEach((section, idx) => { const part = analyzedParts[idx]; if (part.content.trim()) { const items = loadData(section.storageKey); items.push({ id: Date.now() + Math.random() * 10000 + idx, title: part.title, content: part.content, type: 'text', copyCount: 0, audioData: null }); saveData(section.storageKey, items); } }); showToast('✅ تم حفظ الثمرات الخمس!'); modal.remove(); updateAllStats(); updateDaily(); SECTIONS.forEach(cfg => buildArchiveDropdown(cfg.id, cfg.storageKey, `archive-${cfg.id}`)); };
+            modal.querySelector('#cancelPasteBtn').onclick = () => modal.remove();
+            modal.querySelector('#closePasteModalBtn').onclick = () => modal.remove();
+            modal.onclick = e => { if (e.target === modal) modal.remove(); };
+        }
+
+        function exportAll() {
+            const all = {}; SECTIONS.forEach(s => all[s.storageKey] = loadData(s.storageKey));
+            const dataStr = JSON.stringify(all, null, 2); const blob = new Blob([dataStr], { type: 'application/json' }); const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `bustan_backup_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.json`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+            showToast('✅ تم تصدير البيانات بنجاح وحفظ نسخة احتياطية على الجهاز');
+        }
+
+        function importAll(file) {
+            if (!file.name.toLowerCase().endsWith('.json')) { showToast('❌ الرجاء اختيار ملف بصيغة JSON صالحة', 'error'); return; }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    let valid = true;
+                    for (let sec of SECTIONS) { if (!imported.hasOwnProperty(sec.storageKey) || !Array.isArray(imported[sec.storageKey])) { valid = false; break; } }
+                    if (!valid) { showToast('❌ الملف لا يحتوي على بنية البيانات الصحيحة', 'error'); return; }
+                    let totalAdded = 0;
+                    SECTIONS.forEach(sec => {
+                        const current = loadData(sec.storageKey);
+                        const incoming = imported[sec.storageKey].map(item => ({ ...item, id: Date.now() + Math.random() * 10000 }));
+                        const merged = [...current, ...incoming];
+                        saveData(sec.storageKey, merged);
+                        totalAdded += incoming.length;
+                    });
+                    showToast(`✅ تم دمج ${totalAdded} ثمرة جديدة!`);
+                    updateAllStats(); updateDaily();
+                    SECTIONS.forEach(cfg => buildArchiveDropdown(cfg.id, cfg.storageKey, `archive-${cfg.id}`));
+                } catch (err) { showToast('❌ فشل قراءة الملف: تنسيق JSON غير صالح', 'error'); }
+            };
+            reader.readAsText(file);
+        }
+
+        function init() {
+            const app = document.getElementById('app');
+            SECTIONS.forEach(cfg => { app.appendChild(createSection(cfg)); });
+            document.getElementById('dailyHeader').addEventListener('click', () => document.getElementById('dailyCollapsible').classList.toggle('expanded'));
+            document.getElementById("takeDailyBtn").onclick = () => { document.getElementById("reviewDisplay").style.display = "none"; toggleFive(); };
+            document.getElementById("reviewBtn").onclick = showReviewPanel;
+            document.getElementById("pasteDistributeBtn").onclick = showPasteDistributeModal;
+            document.getElementById("exportDataBtn").onclick = exportAll;
+            document.getElementById("importDataBtn").onclick = () => document.getElementById("importFileInput").click();
+            document.getElementById("deleteAllDataBtn").onclick = deleteAllData;
+            document.getElementById("importFileInput").onchange = e => { if(e.target.files.length) { importAll(e.target.files[0]); e.target.value = ''; } };
+            updateAllStats(); updateDaily();
+        }
+        init();
+    })();
+</script>
+</body>
+</html>
